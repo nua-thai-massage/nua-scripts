@@ -1,0 +1,247 @@
+/* Оформление плавающей кнопки связи iamnua.com.
+   Переехало из Head в Webflow: там кончилось место.
+   Скрипт кнопки лежит рядом, whatsapp-widget.js. */
+.btn-booking { display: none !important; }
+
+.iamnua-hub-root {
+  position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 4999;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  color: #111b21; opacity: 0; transform: scale(0.85); pointer-events: none;
+  transition: opacity 0.5s cubic-bezier(0.16,1,0.3,1), transform 0.5s cubic-bezier(0.34,1.56,0.64,1);
+}
+.iamnua-hub-root.is-ready { opacity: 1; transform: scale(1); pointer-events: auto; }
+
+.iamnua-main-trigger {
+  width: 3.5rem; height: 3.5rem; border-radius: 50%;
+  background: linear-gradient(141deg, #bd611a, #e7b481, #ffe8d2);
+  background-size: 150%; background-position: left;
+  color: #fff; border: none; cursor: pointer;
+  box-shadow: 0 0.5rem 1.5rem rgba(189,97,26,0.4), 0 0.125rem 0.375rem rgba(0,0,0,0.15);
+  display: flex; align-items: center; justify-content: center; position: relative;
+  transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.9s ease, background-position 0.9s ease;
+  outline: none; -webkit-tap-highlight-color: transparent;
+}
+.iamnua-main-trigger::before {
+  content: ""; position: absolute;
+  top: -0.25rem; left: -0.25rem; right: -0.25rem; bottom: -0.25rem;
+  border-radius: 50%; background: rgba(189,97,26,0.45); z-index: -1;
+  animation: iamnua-pulse 2.4s infinite cubic-bezier(0.24,0,0.38,1);
+  pointer-events: none;
+}
+.iamnua-hub-root.is-menu-open .iamnua-main-trigger::before { animation: none; opacity: 0; }
+
+@keyframes iamnua-pulse {
+  0% { transform: scale(0.95); opacity: 0.8; }
+  65%, 100% { transform: scale(1.35); opacity: 0; }
+}
+
+.iamnua-main-trigger:hover {
+  transform: scale(1.08); background-position: right;
+  box-shadow: 0 0.625rem 1.75rem rgba(189,97,26,0.55), inset 0 0.25rem 0.1875rem 0 rgba(89,40,14,0.4);
+}
+.iamnua-main-trigger:active { transform: scale(0.95); }
+
+.iamnua-main-icon-open,
+.iamnua-main-icon-close {
+  position: absolute; display: flex; align-items: center; justify-content: center;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+.iamnua-main-icon-open svg { width: 1.5rem; height: 1.5rem; }
+.iamnua-main-icon-close svg { width: 1.35rem; height: 1.35rem; }
+.iamnua-main-icon-close { opacity: 0; transform: rotate(-90deg) scale(0.7); }
+.iamnua-hub-root.is-menu-open .iamnua-main-icon-open { opacity: 0; transform: rotate(90deg) scale(0.7); }
+.iamnua-hub-root.is-menu-open .iamnua-main-icon-close { opacity: 1; transform: rotate(0deg) scale(1); }
+
+.iamnua-teaser {
+  position: absolute; right: 4.25rem; top: 50%; bottom: auto;
+  background: #fff; border-radius: 0.875rem;
+  padding: 0.5rem 0.75rem 0.5rem 0.5rem;
+  box-shadow: 0 0.5rem 1.5rem rgba(0,0,0,0.14), 0 0.125rem 0.375rem rgba(0,0,0,0.06);
+  display: flex; align-items: flex-start; gap: 0.375rem;
+  width: max-content; max-width: 14.5rem;
+  opacity: 0; visibility: hidden;
+  transform: translateY(-50%) translateX(0.875rem) scale(0.92);
+  transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.16,1,0.3,1), visibility 0.35s;
+  pointer-events: none; cursor: pointer; white-space: normal;
+}
+.iamnua-teaser.is-visible {
+  opacity: 1; visibility: visible;
+  transform: translateY(-50%) translateX(0) scale(1); pointer-events: auto;
+}
+.iamnua-teaser-text {
+  font-size: 0.8125rem; line-height: 1.35; color: #222; font-weight: 500;
+  flex-grow: 1; text-wrap: balance;
+}
+.iamnua-teaser-close {
+  background: transparent; border: none; color: #999; cursor: pointer;
+  padding: 0.1875rem; display: flex; align-items: center; justify-content: center;
+  border-radius: 50%; flex-shrink: 0; transition: color 0.2s, background-color 0.2s;
+  align-self: flex-start; margin-top: 0.0625rem;
+}
+.iamnua-teaser-close svg { width: 0.75rem; height: 0.75rem; }
+.iamnua-teaser-close:hover { color: #111; background: rgba(0,0,0,0.06); }
+
+.iamnua-actions-menu {
+  position: absolute; bottom: 4.5rem; right: 0;
+  display: flex; flex-direction: column; gap: 0.875rem;
+  align-items: flex-end; pointer-events: none;
+}
+.iamnua-action-btn {
+  display: inline-flex; align-items: center; justify-content: flex-end;
+  gap: 0.75rem; text-decoration: none; background: transparent;
+  border: none; padding: 0; margin: 0; cursor: pointer;
+  opacity: 0; transform: translateY(1rem) scale(0.85);
+  transition: opacity 0.22s ease, transform 0.25s cubic-bezier(0.34,1.56,0.64,1);
+  outline: none; -webkit-tap-highlight-color: transparent;
+}
+.iamnua-hub-root.is-menu-open .iamnua-actions-menu { pointer-events: auto; }
+.iamnua-hub-root.is-menu-open .iamnua-action-btn { opacity: 1; transform: translateY(0) scale(1); }
+.iamnua-hub-root.is-menu-open .iamnua-action-btn:nth-child(1) { transition-delay: 0.05s; }
+.iamnua-hub-root.is-menu-open .iamnua-action-btn:nth-child(2) { transition-delay: 0.1s; }
+
+.iamnua-action-icon {
+  width: 3rem; height: 3rem; margin-right: 0.25rem;
+  border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 0.375rem 1.125rem rgba(0,0,0,0.18);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  color: #fff; flex-shrink: 0;
+}
+.iamnua-action-icon svg { width: 1.375rem; height: 1.375rem; }
+.iamnua-btn-wa .iamnua-action-icon svg { width: 1.5rem; height: 1.5rem; }
+.iamnua-action-btn:hover .iamnua-action-icon {
+  transform: scale(1.1); box-shadow: 0 0.5rem 1.375rem rgba(0,0,0,0.25);
+}
+.iamnua-btn-booking .iamnua-action-icon {
+  background: linear-gradient(141deg, #bd611a, #e7b481, #ffe8d2);
+  background-size: 150%; background-position: left;
+  transition: transform 0.2s ease, box-shadow 0.9s ease, background-position 0.9s ease;
+}
+.iamnua-btn-booking:hover .iamnua-action-icon {
+  background-position: right;
+  box-shadow: 0 0.5rem 1.375rem rgba(189,97,26,0.4), inset 0 0.1875rem 0.1875rem 0 rgba(89,40,14,0.45);
+}
+.iamnua-btn-wa .iamnua-action-icon { background: #25D366; }
+
+.iamnua-action-label {
+  background: #fff; color: #222; font-size: 0.8125rem; font-weight: 600;
+  padding: 0.375rem 0.75rem; border-radius: 0.5rem;
+  box-shadow: 0 0.25rem 0.75rem rgba(0,0,0,0.12);
+  white-space: nowrap; letter-spacing: 0.0125rem;
+  transition: background-color 0.2s, color 0.2s;
+}
+.iamnua-action-btn:hover .iamnua-action-label { background: #111827; color: #fff; }
+
+.iamnua-wa-popup {
+  position: absolute; bottom: 4.625rem; right: 0;
+  width: 23.75rem; max-width: calc(100vw - 2rem);
+  background: #fff; border-radius: 1.125rem;
+  box-shadow: 0 1rem 3rem rgba(0,0,0,0.22), 0 0.25rem 0.875rem rgba(0,0,0,0.08);
+  overflow: hidden; display: flex; flex-direction: column;
+  opacity: 0; visibility: hidden;
+  transform: translateY(1rem) scale(0.96); transform-origin: bottom right;
+  transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.16,1,0.3,1), visibility 0.25s;
+}
+.iamnua-wa-popup.is-active { opacity: 1; visibility: visible; transform: translateY(0) scale(1); }
+
+.iamnua-wa-header {
+  background: linear-gradient(135deg, #075E54, #128C7E);
+  color: #fff; padding: 1rem 1.125rem;
+  display: flex; align-items: center; gap: 0.75rem;
+}
+.iamnua-wa-avatar-box { position: relative; width: 2.75rem; height: 2.75rem; flex-shrink: 0; }
+.iamnua-wa-avatar-img {
+  width: 100%; height: 100%; border-radius: 50%;
+  object-fit: cover; display: block;
+  border: 0.09375rem solid rgba(255,255,255,0.4);
+}
+.iamnua-wa-status-dot {
+  position: absolute; bottom: 0.0625rem; right: 0.0625rem;
+  width: 0.6875rem; height: 0.6875rem;
+  background-color: #25D366; border: 0.125rem solid #075E54; border-radius: 50%;
+  transition: background-color 0.3s;
+}
+.iamnua-wa-status-dot.is-offline {
+  background-color: #9ca3af; border-color: #075E54;
+}
+.iamnua-wa-header-info { flex-grow: 1; min-width: 0; }
+.iamnua-wa-title {
+  font-size: 0.96875rem; font-weight: 700; line-height: 1.2;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.iamnua-wa-subtitle { font-size: 0.75rem; opacity: 0.88; margin-top: 0.1875rem; line-height: 1.2; }
+
+.iamnua-wa-close-btn {
+  background: transparent; border: none; color: #fff; opacity: 0.85;
+  cursor: pointer; padding: 0.375rem;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 50%; transition: opacity 0.2s, background-color 0.2s;
+}
+.iamnua-wa-close-btn svg { width: 1.125rem; height: 1.125rem; }
+.iamnua-wa-close-btn:hover { opacity: 1; background: rgba(255,255,255,0.15); }
+
+.iamnua-wa-body {
+  background-color: #efeae2;
+  background-image: radial-gradient(#d1c7b8 0.046875rem, transparent 0.046875rem);
+  background-size: 1rem 1rem; padding: 1.125rem 1rem;
+  min-height: 17.5rem; max-height: 26.25rem; overflow-y: auto;
+  display: flex; flex-direction: column; gap: 0.875rem;
+}
+.iamnua-wa-message-bubble {
+  background: #fff; padding: 0.75rem 1rem 0.625rem 1rem;
+  border-radius: 0 0.875rem 0.875rem 0.875rem; max-width: 90%;
+  box-shadow: 0 0.0625rem 0.1875rem rgba(0,0,0,0.12);
+  position: relative; font-size: 0.875rem; line-height: 1.5; color: #111b21;
+}
+.iamnua-wa-sender-name { font-size: 0.6875rem; font-weight: 700; color: #128C7E; margin-bottom: 0.25rem; }
+.iamnua-wa-message-time { font-size: 0.65625rem; color: #667781; text-align: right; margin-top: 0.375rem; }
+
+.iamnua-wa-quick-replies { display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.375rem; }
+.iamnua-wa-chip {
+  align-self: flex-start; background: #fff;
+  border: 0.0625rem solid #128C7E; color: #128C7E;
+  padding: 0.5rem 0.875rem; border-radius: 1.125rem;
+  font-size: 0.8125rem; font-weight: 500; cursor: pointer;
+  transition: all 0.2s ease; text-align: left; line-height: 1.35;
+  box-shadow: 0 0.0625rem 0.1875rem rgba(0,0,0,0.05);
+}
+.iamnua-wa-chip:hover { background: #128C7E; color: #fff; transform: translateX(0.25rem); }
+
+.iamnua-wa-footer {
+  background: #f0f2f5; padding: 0.75rem 0.875rem;
+  display: flex; align-items: center; gap: 0.625rem;
+  border-top: 0.0625rem solid #e9edef;
+}
+.iamnua-wa-input {
+  flex-grow: 1; background: #fff;
+  border: 0.0625rem solid #d1d7db; border-radius: 1.375rem;
+  padding: 0.625rem 1rem; font-size: 0.875rem; color: #111b21;
+  outline: none; transition: border-color 0.2s;
+}
+.iamnua-wa-input:focus { border-color: #128C7E; }
+
+.iamnua-wa-send-btn {
+  width: 2.5rem; height: 2.5rem; border-radius: 50%;
+  background: #128C7E; border: none; color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; flex-shrink: 0;
+  transition: background-color 0.2s, transform 0.15s;
+}
+.iamnua-wa-send-btn svg { width: 1.25rem; height: 1.25rem; }
+.iamnua-wa-send-btn:hover { background: #075E54; transform: scale(1.06); }
+.iamnua-wa-send-btn:active { transform: scale(0.94); }
+
+@media (max-width: 480px) {
+  .iamnua-hub-root { bottom: 1.25rem; right: 1.25rem; }
+  .iamnua-main-trigger { width: 3.625rem; height: 3.625rem; }
+  .iamnua-main-icon-open svg { width: 1.6rem; height: 1.6rem; }
+  .iamnua-main-icon-close svg { width: 1.45rem; height: 1.45rem; }
+  .iamnua-actions-menu { bottom: 4.5rem; }
+  .iamnua-action-icon { width: 2.75rem; height: 2.75rem; margin-right: 0.25rem; }
+  .iamnua-action-icon svg { width: 1.25rem; height: 1.25rem; }
+  .iamnua-btn-wa .iamnua-action-icon svg { width: 1.35rem; height: 1.35rem; }
+  .iamnua-wa-popup { bottom: 4.75rem; right: 0; width: calc(100vw - 2.5rem); }
+  .iamnua-teaser {
+    right: 4.25rem; padding: 0.5rem 0.75rem 0.5rem 0.5rem;
+    width: max-content; max-width: calc(100vw - 6rem);
+  }
+}
