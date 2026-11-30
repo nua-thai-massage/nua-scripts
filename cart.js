@@ -75,7 +75,12 @@ function aF(){return Object.keys(cr).reduce((n,k)=>n+bC(cr[k]),0);}
 
 
 const cl=document.querySelectorAll('.shop_card, .service_info');function bJ(unit){return unit.querySelector('.txt-headpost, h1')||document.querySelector('h1');}function bj(unit){const t=bJ(unit);return t?t.textContent.trim():'';}
-function bL(unit){return bj(unit).toLowerCase().replace(/[^a-z0-9а-яё]+/gi,'-').replace(/^-+|-+$/g,'');}function b4(unit){return Array.from(unit.querySelectorAll('.select-item_wrapper')).filter(b=>
+
+
+
+
+
+function bL(unit){const slug=bj(unit).toLowerCase().replace(/[^a-z0-9а-яё]+/gi,'-').replace(/^-+|-+$/g,'');return slug+(A(bi(unit))==='bangtao'?'-bangtao':'');}function b4(unit){return Array.from(unit.querySelectorAll('.select-item_wrapper')).filter(b=>
 window.getComputedStyle(b).display!==NONE&&parseFloat(b.getAttribute('data-price'))
 );}function aq(unit){return b4(unit).find(b=>b.classList.contains(bM))||null;}function ac(unit){const cz=b4(unit);return cz.find(b=>b.getAttribute(aW)==='60')||cz[0]||null;}function K(unit,cs){unit.querySelectorAll('.select-item_wrapper[data-price]').forEach(b=>b.classList.remove(bM));if(cs)cs.classList.add(bM);}
 
@@ -84,7 +89,10 @@ window.getComputedStyle(b).display!==NONE&&parseFloat(b.getAttribute('data-price
 
 
 function aS(unit){const cK=unit.querySelector('.shop_card-image')||
-document.querySelector('.service_gallery-main img, .service_gallery img');return cK?(cK.currentSrc||cK.getAttribute('src')||''):'';}function Y(unit){const t=unit.querySelector('.shop-card_tag, .service_tag');return t?t.textContent.trim():'';}function bi(unit){const box=unit.closest('.w-dyn-item')||unit.parentElement;const a=box?box.querySelector('a.card-link-overlay'):null;if(a)return a.getAttribute('href')||'';return location.pathname.indexOf('/services/')===0?location.pathname:'';}function a4(unit,cs){return{name:bj(unit),duration:cs.getAttribute(aW),base:parseFloat(cs.getAttribute('data-price')),guests:1,image:aS(unit),category:Y(unit),href:bi(unit)};}function aB(unit){const cx=cr[bL(unit)];const cs=aq(unit);const base=cs?parseFloat(cs.getAttribute('data-price')):0;const guests=cx?cx.guests:1;const bF=unit.querySelector('.price');const cb=unit.querySelector('.old-price');if(base){if(bF)bF.textContent=b6(base*(1-F)*guests)+cn;if(cb)cb.textContent=b6(base*guests)+cn;}
+document.querySelector('.service_gallery-main img, .service_gallery img');return cK?(cK.currentSrc||cK.getAttribute('src')||''):'';}function Y(unit){const t=unit.querySelector('.shop-card_tag, .service_tag');return t?t.textContent.trim():'';}function bi(unit){const box=unit.closest('.w-dyn-item')||unit.parentElement;const a=box?box.querySelector('a.card-link-overlay'):null;if(a)return a.getAttribute('href')||'';
+
+
+return/\/services\//.test(location.pathname)?location.pathname:'';}function a4(unit,cs){return{name:bj(unit),duration:cs.getAttribute(aW),base:parseFloat(cs.getAttribute('data-price')),guests:1,image:aS(unit),category:Y(unit),href:bi(unit)};}function aB(unit){const cx=cr[bL(unit)];const cs=aq(unit);const base=cs?parseFloat(cs.getAttribute('data-price')):0;const guests=cx?cx.guests:1;const bF=unit.querySelector('.price');const cb=unit.querySelector('.old-price');if(base){if(bF)bF.textContent=b6(base*(1-F)*guests)+cn;if(cb)cb.textContent=b6(base*guests)+cn;}
 const bS=unit.querySelector('.service_price-full');if(base&&bS)bS.textContent=b6(base*guests)+cn;
 const bT=unit.querySelectorAll('[data-guests]');if(bT.length){const bY=al()-(cx?cx.guests:0);bT.forEach(c=>{const n=parseInt(c.getAttribute('data-guests'),10)||1;c.classList.toggle(bM,n===guests);c.classList.toggle(bn,bY+n>ao);});}const cG=unit.querySelector(aU);if(!cG)return;const cj=al();cG.classList.toggle(bM,!!cx);cG.classList.toggle(bn,!cx&&cj>=ao);const cm=cG.querySelector(bm);if(cm)cm.textContent=guests;const cq=cG.querySelectorAll(bl);if(cq[1])cq[1].classList.toggle(bn,cj>=ao);}
 function W(){const cj=aF();document.querySelectorAll('.cart-stat').forEach(el=>{el.classList.toggle('has-items',cj>0);const v=el.querySelector('.cart-stat_value');if(v)v.textContent=cj;});}
@@ -135,8 +143,9 @@ const aJ=Array.prototype.filter.call(
 document.querySelectorAll('.gift-card, .gift-detail'),card=>!card.querySelector('.gc-input, .gc-buy')
 );const ad={};
 
-const P='.gift-card_qty-btn, .cart_qty-btn';const Q='.gift-card_qty-val, .cart_qty-val';function a2(card){const t=card.querySelector('.txt-headpost, h1, h2, h3, h4');return t?t.textContent.trim():L.gift;}function a0(card){const a=card.querySelector('a.card-link-overlay')||card.querySelector('a[href^="/gift-cards-categories"]');if(a)return a.getAttribute('href')||'';
-return location.pathname.indexOf('/gift-cards-categories/')===0?location.pathname:'';}function bx(card){const slug=(a0(card).split('/').filter(Boolean).pop()||'')||
+const P='.gift-card_qty-btn, .cart_qty-btn';const Q='.gift-card_qty-val, .cart_qty-val';function a2(card){const t=card.querySelector('.txt-headpost, h1, h2, h3, h4');return t?t.textContent.trim():L.gift;}function a0(card){
+const a=card.querySelector('a.card-link-overlay')||card.querySelector('a[href*="/gift-cards-categories"]');if(a)return a.getAttribute('href')||'';
+return/\/gift-cards-categories\//.test(location.pathname)?location.pathname:'';}function bx(card){const slug=(a0(card).split('/').filter(Boolean).pop()||'')||
 a2(card).toLowerCase().replace(/[^a-z0-9]+/g,'-');return'gift:' +slug;}function aK(card){const im=card.querySelector('img');return im?(im.currentSrc||im.getAttribute('src')||''):'';}
 
 function r(card){return card.querySelector('.gift-card_amount');}function I(card){return parseFloat((card.getAttribute('data-gift-price')||'').replace(/[^\d.]/g,''))||0;}function aw(card){const cL=r(card);if(!cL)return I(card);const v=Math.round(parseFloat((cL.value||'').replace(/[^\d.]/g,''))||0);return v>=aX?v:aX;}function af(){aJ.forEach(card=>{const key=bx(card);const cx=cr[key];const qty=cx?(cx.qty||1):(ad[key]||1);bI(card,Q,String(qty));const b9=card.querySelectorAll(P)[0];if(b9)b9.classList.toggle(bn,!cx&&qty<=1);
