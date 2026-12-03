@@ -1,13 +1,26 @@
   (function () {
     var C = {
-      phone: "66937680980",
-      bookingUrl: "https://www.fresha.com/a/nua-thai-massage-tambon-rawai-fisherman-way-5a-5-wiset-rd-rawai-amphoe-mueang-phuket-phuket-83130-bbniwa6a",
+      /* У филиалов свои аккаунты WhatsApp, поэтому номер выбирается по салону.
+         Онлайн-запись у Банг Тао пока ведёт в каталог: своего профиля Fresha
+         у него нет, а каталог — рабочий сценарий записи через корзину. */
+      phones: {
+        rawai:   "66937680980",
+        bangtao: "66640588881"
+      },
+      bookingUrls: {
+        rawai:   "https://www.fresha.com/a/nua-thai-massage-tambon-rawai-fisherman-way-5a-5-wiset-rd-rawai-amphoe-mueang-phuket-phuket-83130-bbniwa6a",
+        bangtao: "/catalog-bangtao"
+      },
+      salonEn: { rawai: "Nua Thai Massage \u2014 Rawai", bangtao: "Nua Thai Massage \u2014 Bang Tao" },
+      branchKey: "nua_wa_branch",
       showDelay: 2500,
       teaserDelay: 5500,
       schedule: { open: 10, close: 21, tz: "Asia/Bangkok" },
       i18n: {
         en: {
           bookingLabel: "Online Booking", waLabel: "WhatsApp Chat",
+          branchAsk: "Which salon are you writing to?",
+          branches: { rawai: "Rawai", bangtao: "Bang Tao" },
           placeholder: "Type a message...",
           chips: ["🗓️ I'd like to book a massage", "💆 What treatments do you offer?", "📍 What is your address & working hours?"],
           online: {
@@ -23,6 +36,8 @@
         },
         ru: {
           bookingLabel: "Онлайн-запись", waLabel: "WhatsApp Чат",
+          branchAsk: "В какой салон пишем?",
+          branches: { rawai: "Раваи", bangtao: "Банг Тао" },
           placeholder: "Введите ваше сообщение...",
           chips: ["🗓️ Хочу записаться на массаж", "💆 Какие есть программы и цены?", "📍 Где вы находитесь и какой график?"],
             online: {
@@ -38,6 +53,8 @@
         },
         zh: {
           bookingLabel: "在线预约", waLabel: "WhatsApp 咨询",
+          branchAsk: "您想联系哪家门店？",
+          branches: { rawai: "拉威", bangtao: "邦涛" },
           placeholder: "输入消息...",
           chips: ["🗓️ 我想预约泰式按摩", "💆 请问有什么按摩项目与价格？", "📍 请问具体地址和营业时间？"],
           online: {
@@ -78,9 +95,35 @@
       if (typeof ym === 'function') try { ym(105247301, 'reachGoal', action); } catch (e) { }
     }
 
+    /* Филиал, в который уходит сообщение. На страницах филиала он задан
+       адресом и выбор не предлагается: человек пишет туда, где находится.
+       На общих страницах берём прошлый выбор в виджете, затем филиал, по
+       которому гость ходил, иначе Раваи. Ключ отдельный: выбор в чате не
+       должен перекрашивать сайт. */
+    var branch = null;
+
+    function pathBranch() { return /-bangtao(\/|$)/.test(location.pathname) ? 'bangtao' : null; }
+
+    function getBranch() {
+      if (branch) return branch;
+      branch = pathBranch();
+      if (!branch) {
+        try { branch = localStorage.getItem(C.branchKey) || localStorage.getItem('nua_branch') || ''; } catch (e) { branch = ''; }
+      }
+      if (branch !== 'bangtao' && branch !== 'rawai') branch = 'rawai';
+      return branch;
+    }
+
+    function setBranch(b) {
+      branch = b;
+      try { localStorage.setItem(C.branchKey, b); } catch (e) { }
+    }
+
     function openWA(text) {
+      var b = getBranch();
       track('whatsapp_message_sent', text);
-      window.open('https://wa.me/' + C.phone + '?text=' + encodeURIComponent(text || ''), '_blank', 'noopener,noreferrer');
+      window.open('https://wa.me/' + C.phones[b] + '?text=' +
+        encodeURIComponent(C.salonEn[b] + '. ' + (text || '')), '_blank', 'noopener,noreferrer');
     }
 
     function init() {
@@ -106,13 +149,45 @@
       $('iamnua-wa-status-text').textContent = st.status;
       $('iamnua-wa-greeting-text').textContent = st.greeting;
       input.placeholder = lang.placeholder;
-      booking.href = C.bookingUrl;
+      booking.href = C.bookingUrls[getBranch()];
 
       if (dot && !online) dot.classList.add('is-offline');
 
       /* Время */
       var now = new Date();
       $('iamnua-wa-current-time').textContent = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+
+      /* Выбор салона. Рисуем кодом, а не в Designer: виджет общий для всех
+         страниц, подписи нужны на трёх языках, а на страницах филиала
+         выбор вообще не показывается — там салон задан адресом. */
+      function buildBranchPicker() {
+        if (pathBranch()) return;
+        var wrap = document.createElement('div');
+        wrap.className = 'iamnua-wa-branch';
+        var title = document.createElement('div');
+        title.className = 'iamnua-wa-branch-ask';
+        title.textContent = lang.branchAsk;
+        wrap.appendChild(title);
+        var row = document.createElement('div');
+        row.className = 'iamnua-wa-branch-row';
+        ['rawai', 'bangtao'].forEach(function (b) {
+          var t = document.createElement('button');
+          t.type = 'button';
+          t.className = 'iamnua-wa-branch-btn' + (getBranch() === b ? ' is-active' : '');
+          t.textContent = lang.branches[b];
+          t.addEventListener('click', function () {
+            setBranch(b);
+            booking.href = C.bookingUrls[b];
+            row.querySelectorAll('.iamnua-wa-branch-btn').forEach(function (x) { x.classList.remove('is-active'); });
+            t.classList.add('is-active');
+            track('widget_branch_selected', b);
+          });
+          row.appendChild(t);
+        });
+        wrap.appendChild(row);
+        chips.parentNode.insertBefore(wrap, chips);
+      }
+      buildBranchPicker();
 
       /* Быстрые кнопки */
       chips.innerHTML = '';

@@ -245,3 +245,16 @@
     width: max-content; max-width: calc(100vw - 6rem);
   }
 }
+
+/* Выбор салона в чате: показывается только на общих страницах */
+.iamnua-wa-branch { margin: 0.5rem 0 0.75rem; }
+.iamnua-wa-branch-ask { font-size: 0.75rem; color: #667781; margin-bottom: 0.375rem; }
+.iamnua-wa-branch-row { display: flex; gap: 0.5rem; }
+.iamnua-wa-branch-btn {
+  flex: 1; cursor: pointer; font: inherit; font-size: 0.8125rem;
+  padding: 0.5rem 0.75rem; border-radius: 999px;
+  border: 1px solid #d9dbe0; background: #fff; color: #3b4a54;
+  transition: background .2s, color .2s, border-color .2s;
+}
+.iamnua-wa-branch-btn:hover { border-color: #128C7E; color: #128C7E; }
+.iamnua-wa-branch-btn.is-active { background: #128C7E; border-color: #128C7E; color: #fff; }
