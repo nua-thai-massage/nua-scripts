@@ -1,16 +1,13 @@
   (function () {
     var C = {
       /* У филиалов свои аккаунты WhatsApp, поэтому номер выбирается по салону.
-         Онлайн-запись у Банг Тао пока ведёт в каталог: своего профиля Fresha
-         у него нет, а каталог — рабочий сценарий записи через корзину. */
+         Онлайн-запись общая: в профиле Fresha оба салона, гость выбирает
+         нужный внутри. */
       phones: {
         rawai:   "66937680980",
         bangtao: "66640588881"
       },
-      bookingUrls: {
-        rawai:   "https://www.fresha.com/a/nua-thai-massage-tambon-rawai-fisherman-way-5a-5-wiset-rd-rawai-amphoe-mueang-phuket-phuket-83130-bbniwa6a",
-        bangtao: "/catalog-bangtao"
-      },
+      bookingUrl: "https://www.fresha.com/providers/nua-massage-svcl7l7j",
       salonEn: { rawai: "Nua Thai Massage \u2014 Rawai", bangtao: "Nua Thai Massage \u2014 Bang Tao" },
       branchKey: "nua_wa_branch",
       showDelay: 2500,
@@ -160,7 +157,7 @@
       $('iamnua-wa-status-text').textContent = st.status;
       $('iamnua-wa-greeting-text').textContent = st.greeting;
       input.placeholder = lang.placeholder;
-      booking.href = C.bookingUrls[getBranch()];
+      booking.href = C.bookingUrl;
 
       if (dot && !online) dot.classList.add('is-offline');
 
@@ -188,7 +185,6 @@
           t.textContent = lang.branches[b];
           t.addEventListener('click', function () {
             setBranch(b);
-            booking.href = C.bookingUrls[b];
             row.querySelectorAll('.iamnua-wa-branch-btn').forEach(function (x) { x.classList.remove('is-active'); });
             t.classList.add('is-active');
             track('widget_branch_selected', b);
