@@ -119,11 +119,22 @@
       try { localStorage.setItem(C.branchKey, b); } catch (e) { }
     }
 
+    /* Эмодзи нужны на кнопках чата, но не в сообщении: WhatsApp на части
+       устройств рисует их чёрным ромбом с вопросом — составные вроде 🗓️
+       есть не во всех шрифтах. Поэтому из начала текста срезаем всё, что
+       не буква и не цифра. Текст, набранный гостем, не трогаем дальше
+       первого символа. */
+    function cleanText(t) {
+      try { return String(t || '').replace(/^[^\p{L}\p{N}]+/u, '').trim(); }
+      catch (e) { return String(t || '').replace(/^[^0-9A-Za-z\u0400-\u04FF\u4e00-\u9fff]+/, '').trim(); }
+    }
+
     function openWA(text) {
       var b = getBranch();
-      track('whatsapp_message_sent', text);
+      var msg = cleanText(text);
+      track('whatsapp_message_sent', msg);
       window.open('https://wa.me/' + C.phones[b] + '?text=' +
-        encodeURIComponent(C.salonEn[b] + '. ' + (text || '')), '_blank', 'noopener,noreferrer');
+        encodeURIComponent(C.salonEn[b] + '. ' + msg), '_blank', 'noopener,noreferrer');
     }
 
     function init() {
