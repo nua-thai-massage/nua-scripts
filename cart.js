@@ -205,7 +205,11 @@ function ay(){let ak=0,giftTotal=0,fixedTotal=0;Object.keys(cG).forEach(k=>{cons
 
 
 
-function ag(){return(typeof window.NUA_BANGTAO_OPEN==='string'&&window.NUA_BANGTAO_OPEN)||'2026-12-19';}function aF(){const t=bp();return(ah()==='bangtao'&&t<ag())?ag():t;}
+function ag(){return(typeof window.NUA_BANGTAO_OPEN==='string'&&window.NUA_BANGTAO_OPEN)||'2026-12-19';}function aF(){const t=bp();
+
+
+
+const br=ax()||B(location.pathname);return(br==='bangtao'&&t<ag())?ag():t;}
 
 
 
